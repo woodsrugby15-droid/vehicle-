@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vehicle Disclosure Form</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #f4f6f9; color: #222; min-height: 100vh; }
+  .header { background: #1a1a2e; color: white; padding: 24px 32px; }
+  .header h1 { font-size: 1.4rem; font-weight: 700; letter-spacing: 0.5px; }
+  .header p { font-size: 0.85rem; color: #aab; margin-top: 4px; }
+  .form-wrap { max-width: 740px; margin: 32px auto; padding: 0 16px 60px; }
+  .section { background: white; border-radius: 10px; padding: 24px; margin-bottom: 20px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+  .section-title { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: #e63946; margin-bottom: 18px; border-bottom: 2px solid #f0f0f0; padding-bottom: 8px; }
+  .field { margin-bottom: 16px; }
+  .field label { display: block; font-size: 0.88rem; font-weight: 600; margin-bottom: 6px; color: #333; }
+  .field input[type="text"], .field input[type="number"], .field input[type="email"], .field textarea, .field select {
+    width: 100%; padding: 9px 12px; border: 1.5px solid #ddd; border-radius: 6px;
+    font-size: 0.88rem; color: #222; transition: border 0.2s; background: #fafafa;
+  }
+  .field input:focus, .field textarea:focus { border-color: #e63946; outline: none; background: #fff; }
+  .field textarea { resize: vertical; min-height: 70px; }
+  .radio-group { display: flex; gap: 20px; margin-bottom: 8px; }
+  .radio-group label { display: flex; align-items: center; gap: 6px; font-weight: 500; font-size: 0.88rem; cursor: pointer; }
+  .radio-group input[type="radio"] { accent-color: #e63946; width: 16px; height: 16px; }
+  .conditional { display: none; margin-top: 10px; padding: 12px; background: #fff8f8; border-left: 3px solid #e63946; border-radius: 0 6px 6px 0; }
+  .conditional.visible { display: block; }
+  .sub-question { margin-bottom: 14px; }
+  .sub-question .q-label { font-size: 0.85rem; color: #444; margin-bottom: 6px; display: block; font-weight: 500; }
+  .dollar-wrap { position: relative; }
+  .dollar-wrap span { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: #888; font-size: 0.88rem; }
+  .dollar-wrap input { padding-left: 22px; }
+  .checkbox-q { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; border-bottom: 1px solid #f0f0f0; }
+  .checkbox-q:last-child { border-bottom: none; }
+  .checkbox-q input[type="checkbox"] { accent-color: #e63946; width: 17px; height: 17px; margin-top: 2px; flex-shrink: 0; }
+  .checkbox-q .q-text { font-size: 0.87rem; color: #333; line-height: 1.4; }
+  .submit-btn { display: block; width: 100%; padding: 14px; background: #e63946; color: white; border: none; border-radius: 8px; font-size: 1rem; font-weight: 700; cursor: pointer; letter-spacing: 0.3px; margin-top: 10px; transition: background 0.2s; }
+  .submit-btn:hover:not(:disabled) { background: #c1121f; }
+  .submit-btn:disabled { background: #aaa; cursor: not-allowed; }
+  .q-number { font-weight: 700; color: #e63946; margin-right: 4px; }
+  .features-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 500px) { .features-grid { grid-template-columns: 1fr; } }
+  .feature-item { display: flex; align-items: center; justify-content: space-between; background: #fafafa; border: 1.5px solid #eee; border-radius: 8px; padding: 10px 14px; transition: border 0.2s; }
+  .feature-item:hover { border-color: #e63946; }
+  .feature-label { font-size: 0.86rem; font-weight: 500; color: #333; }
+  .toggle-group { display: flex; gap: 6px; }
+  .toggle-btn { padding: 4px 12px; border-radius: 20px; border: 1.5px solid #ddd; background: white; font-size: 0.78rem; font-weight: 600; cursor: pointer; color: #888; transition: all 0.15s; }
+  .toggle-btn.yes.active { background: #e6f4ea; border-color: #2d6a4f; color: #2d6a4f; }
+  .toggle-btn.no.active { background: #fff0f0; border-color: #e63946; color: #e63946; }
+  [data-fs-success] { display: none; text-align: center; padding: 40px 20px; background: #e6f4ea; border-radius: 10px; margin: 20px 16px; max-width: 740px; margin: 32px auto; }
+  [data-fs-success] h2 { color: #2d6a4f; font-size: 1.3rem; margin-bottom: 8px; }
+  [data-fs-success] p { color: #555; font-size: 0.9rem; }
+  .global-error { display: none; background: #fff0f0; color: #e63946; padding: 12px 16px; border-radius: 8px; margin-bottom: 16px; font-size: 0.85rem; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Vehicle Disclosure Form</h1>
+  <p>Please complete all sections accurately before your appraisal is finalized.</p>
+</div>
+
+<!-- Success message shown by Formspree after submit -->
+<div data-fs-success style="max-width:740px;margin:32px auto;padding:40px 20px;text-align:center;">
+  <h2>✅ Form Submitted Successfully</h2>
+  <p>Thank you! Your vehicle disclosure has been received. A team member will be in touch shortly.</p>
+</div>
+
+<div class="form-wrap">
+
+  <div class="global-error" data-fs-error></div>
+
+  <form id="disclosure-form">
+
+    <!-- Customer Info -->
+    <div class="section">
+      <div class="section-title">Customer Information</div>
+      <div class="field">
+        <label>Full Name *</label>
+        <input type="text" name="Customer Name" placeholder="e.g. John Smith" required data-fs-field>
+      </div>
+      <div class="field">
+        <label>Email Address *</label>
+        <input type="email" name="email" placeholder="your@email.com" required data-fs-field>
+        <span data-fs-error="email" style="color:#e63946;font-size:0.82rem;"></span>
+      </div>
+      <div class="field">
+        <label>Phone Number</label>
+        <input type="text" name="Phone" placeholder="e.g. 905-555-1234">
+      </div>
+      <div class="field">
+        <label>Vehicle Year / Make / Model / Trim</label>
+        <input type="text" name="Vehicle" placeholder="e.g. 2021 Nissan Kicks SR">
+      </div>
+    </div>
+
+    <!-- Accident History -->
+    <div class="section">
+      <div class="section-title">Accident History</div>
+      <div class="field sub-question">
+        <span class="q-label">Has the vehicle been in an accident?</span>
+        <div class="radio-group">
+          <label><input type="radio" name="Accident" value="Yes" onchange="toggle('accident-details', true)"> Yes</label>
+          <label><input type="radio" name="Accident" value="No" onchange="toggle('accident-details', false)"> No</label>
+        </div>
+        <div class="conditional" id="accident-details">
+          <div class="field"><label>Accident Details</label><textarea name="Accident Details" placeholder="Describe the accident..."></textarea></div>
+          <div class="field"><label>Repair Amount ($)</label><div class="dollar-wrap"><span>$</span><input type="number" name="Accident Amount" placeholder="0.00"></div></div>
+          <div class="field">
+            <label>Accident Type</label>
+            <select name="Accident Type" onchange="toggle('accident-type-other', this.value==='Other')">
+              <option value="">— Select —</option>
+              <option>Front-end collision</option>
+              <option>Rear-end collision</option>
+              <option>Side impact</option>
+              <option>Rollover</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="conditional" id="accident-type-other">
+            <div class="field"><label>Please specify</label><input type="text" name="Accident Type Other" placeholder="Describe accident type..."></div>
+          </div>
+        </div>
+      </div>
+      <div class="field sub-question">
+        <span class="q-label">Have any panels been repaired, repainted or replaced?</span>
+        <div class="radio-group">
+          <label><input type="radio" name="Panels Repaired" value="Yes" onchange="toggle('panels-details', true)"> Yes</label>
+          <label><input type="radio" name="Panels Repaired" value="No" onchange="toggle('panels-details', false)"> No</label>
+        </div>
+        <div class="conditional" id="panels-details">
+          <div class="field"><label>Panel Details</label><textarea name="Panel Details" placeholder="List panels affected..."></textarea></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Safety Systems -->
+    <div class="section">
+      <div class="section-title">Safety Systems</div>
+      <div class="field sub-question">
+        <span class="q-label">Is the ABS operational?</span>
+        <div class="radio-group">
+          <label><input type="radio" name="ABS Operational" value="Yes" onchange="toggle('abs-details', false)"> Yes</label>
+          <label><input type="radio" name="ABS Operational" value="No" onchange="toggle('abs-details', true)"> No</label>
+        </div>
+        <div class="conditional" id="abs-details">
+          <div class="field"><label>ABS Details</label><textarea name="ABS Details" placeholder="Describe the issue..."></textarea></div>
+        </div>
+      </div>
+      <div class="field sub-question">
+        <span class="q-label">Are all of the air bags operational?</span>
+        <div class="radio-group">
+          <label><input type="radio" name="Airbags Operational" value="Yes" onchange="toggle('airbags-details', false)"> Yes</label>
+          <label><input type="radio" name="Airbags Operational" value="No" onchange="toggle('airbags-details', true)"> No</label>
+        </div>
+        <div class="conditional" id="airbags-details">
+          <div class="field"><label>Airbag Details</label><textarea name="Airbag Details" placeholder="Describe the issue..."></textarea></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ownership & History -->
+    <div class="section">
+      <div class="section-title">Ownership & History</div>
+      <div class="field sub-question">
+        <span class="q-label">Is the customer the original owner?</span>
+        <div class="radio-group">
+          <label><input type="radio" name="Original Owner" value="Yes" onchange="toggle('owner-details', false)"> Yes</label>
+          <label><input type="radio" name="Original Owner" value="No" onchange="toggle('owner-details', true)"> No</label>
+        </div>
+        <div class="conditional" id="owner-details">
+          <div class="field"><label>Where was the vehicle purchased?</label><input type="text" name="Previous Purchase Location" placeholder="Dealership name, city, etc."></div>
+        </div>
+      </div>
+      <div class="field sub-question">
+        <span class="q-label">Is this a US or out-of-province vehicle?</span>
+        <div class="radio-group">
+          <label><input type="radio" name="Out Of Province" value="Yes" onchange="toggle('outofprov-details', true)"> Yes</label>
+          <label><input type="radio" name="Out Of Province" value="No" onchange="toggle('outofprov-details', false)"> No</label>
+        </div>
+        <div class="conditional" id="outofprov-details">
+          <div class="field"><label>Which province/state?</label><input type="text" name="Province Or State" placeholder="e.g. Ontario, California..."></div>
+          <div class="field"><label>Additional details</label><input type="text" name="Out Of Province Details" placeholder="..."></div>
+        </div>
+      </div>
+      <div class="field sub-question">
+        <span class="q-label">Is the odometer broken, faulty, or has it been replaced, repaired, disconnected or rolled back?</span>
+        <div class="radio-group">
+          <label><input type="radio" name="Odometer Issue" value="Yes" onchange="toggle('odometer-details', true)"> Yes</label>
+          <label><input type="radio" name="Odometer Issue" value="No" onchange="toggle('odometer-details', false)"> No</label>
+        </div>
+        <div class="conditional" id="odometer-details">
+          <div class="field"><label>Odometer Details</label><textarea name="Odometer Details" placeholder="Explain the odometer situation..."></textarea></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Warranty & Mechanical -->
+    <div class="section">
+      <div class="section-title">Warranty & Mechanical</div>
+      <div class="field sub-question">
+        <span class="q-label">Does the vehicle have a factory warranty?</span>
+        <div class="radio-group">
+          <label><input type="radio" name="Factory Warranty" value="Yes" onchange="toggle('factory-warranty-details', true)"> Yes</label>
+          <label><input type="radio" name="Factory Warranty" value="No" onchange="toggle('factory-warranty-details', false)"> No</label>
+        </div>
+        <div class="conditional" id="factory-warranty-details">
+          <div class="field"><label>Factory Warranty Details</label><input type="text" name="Factory Warranty Details" placeholder="Expiry date, coverage, etc."></div>
+        </div>
+      </div>
+      <div class="field sub-question">
+        <span class="q-label">Does the vehicle have an extended warranty?</span>
+        <div class="radio-group">
+          <label><input type="radio" name="Extended Warranty" value="Yes" onchange="toggle('ext-warranty-details', true)"> Yes</label>
+          <label><input type="radio" name="Extended Warranty" value="No" onchange="toggle('ext-warranty-details', false)"> No</label>
+        </div>
+        <div class="conditional" id="ext-warranty-details">
+          <div class="field"><label>Extended Warranty Details</label><input type="text" name="Extended Warranty Details" placeholder="Provider, expiry, coverage, etc."></div>
+        </div>
+      </div>
+      <div class="field sub-question">
+        <span class="q-label">Are there any mechanical issues?</span>
+        <div class="radio-group">
+          <label><input type="radio" name="Mechanical Issues" value="Yes" onchange="toggle('mechanical-details', true)"> Yes</label>
+          <label><input type="radio" name="Mechanical Issues" value="No" onchange="toggle('mechanical-details', false)"> No</label>
+        </div>
+        <div class="conditional" id="mechanical-details">
+          <div class="field"><label>Mechanical Issue Details</label><textarea name="Mechanical Issue Details" placeholder="Describe any mechanical issues..."></textarea></div>
+        </div>
+      </div>
+      <div class="field">
+        <label>Dollar value of maintenance in the last 6 months ($)</label>
+        <div class="dollar-wrap"><span>$</span><input type="number" name="Maintenance Value Last 6 Months" placeholder="0.00"></div>
+      </div>
+    </div>
+
+    <!-- Section 1: Declarations -->
+    <div class="section">
+      <div class="section-title">Section 1 — Vehicle Declarations</div>
+      <p style="font-size:0.82rem;color:#666;margin-bottom:14px;">Check all that apply to this vehicle:</p>
+      <div class="checkbox-q"><input type="checkbox" name="Decl: Used as rental/taxi/emergency" value="Yes"><span class="q-text"><span class="q-number">a)</span> Has been used as a daily rental, police cruiser, emergency services vehicle, taxi or limousine</span></div>
+      <div class="checkbox-q"><input type="checkbox" name="Decl: Flood or fire damage" value="Yes"><span class="q-text"><span class="q-number">b)</span> Sustained damage caused by flood or fire</span></div>
+      <div class="checkbox-q"><input type="checkbox" name="Decl: Modified from original specs" value="Yes"><span class="q-text"><span class="q-number">c)</span> Been modified, including badging or decals, from its original specifications</span></div>
+      <div class="checkbox-q"><input type="checkbox" name="Decl: Declared total loss" value="Yes"><span class="q-text"><span class="q-number">d)</span> Been declared a total loss by an insurer</span></div>
+      <div class="checkbox-q"><input type="checkbox" name="Decl: Recovered after stolen" value="Yes"><span class="q-text"><span class="q-number">e)</span> Been recovered after being reported stolen</span></div>
+      <div class="checkbox-q"><input type="checkbox" name="Decl: Warranty cancelled" value="Yes"><span class="q-text"><span class="q-number">f)</span> Had the manufacturer's warranty cancelled</span></div>
+      <div class="checkbox-q"><input type="checkbox" name="Decl: Prior damage over $3000" value="Yes"><span class="q-text"><span class="q-number">g)</span> Had any previous damage repaired exceeding $3,000</span></div>
+    </div>
+
+    <!-- Section 2: Structural -->
+    <div class="section">
+      <div class="section-title">Section 2 — Structural Condition</div>
+      <div class="field sub-question">
+        <span class="q-label">Does this vehicle have any structural parts that are damaged, altered or repaired?</span>
+        <div class="radio-group">
+          <label><input type="radio" name="Structural Damage" value="Yes" onchange="toggle('structural-details', true)"> Yes</label>
+          <label><input type="radio" name="Structural Damage" value="No" onchange="toggle('structural-details', false)"> No</label>
+        </div>
+        <div class="conditional" id="structural-details">
+          <div class="field"><label>Structural Details</label><textarea name="Structural Damage Details" placeholder="Describe the structural issue..."></textarea></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 3: Repairs Required -->
+    <div class="section">
+      <div class="section-title">Section 3 — Repairs Required</div>
+      <p style="font-size:0.82rem;color:#666;margin-bottom:14px;">Does this vehicle require any repairs to the following?</p>
+      <div id="repairs-list"></div>
+    </div>
+
+    <!-- Section 4: Other Facts -->
+    <div class="section">
+      <div class="section-title">Section 4 — Other Important Facts</div>
+      <div class="field sub-question">
+        <span class="q-label">Are there any other important facts about this vehicle that need to be disclosed?</span>
+        <div class="radio-group">
+          <label><input type="radio" name="Other Facts" value="Yes" onchange="toggle('other-facts-details', true)"> Yes</label>
+          <label><input type="radio" name="Other Facts" value="No" onchange="toggle('other-facts-details', false)"> No</label>
+        </div>
+        <div class="conditional" id="other-facts-details">
+          <div class="field"><label>Details</label><textarea name="Other Facts Details" placeholder="Please provide any additional disclosures..."></textarea></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Features & Equipment -->
+    <div class="section">
+      <div class="section-title">Features & Equipment</div>
+      <p style="font-size:0.82rem;color:#666;margin-bottom:16px;">Please confirm which features are present on your vehicle:</p>
+      <div class="features-grid" id="features-grid"></div>
+      <div id="features-inputs"></div>
+    </div>
+
+    <button type="submit" class="submit-btn" data-fs-submit-btn>Submit Disclosure Form</button>
+
+  </form>
+</div>
+
+<script>
+  function toggle(id, show) {
+    const el = document.getElementById(id);
+    if (el) el.classList.toggle('visible', show);
+  }
+
+  // Repairs section
+  const repairItems = [
+    { id: 'engine',    name: 'Repair: Engine/Transmission/Powertrain', label: 'a) Engine, transmission, or powertrain' },
+    { id: 'subframe',  name: 'Repair: Subframe/Suspension',            label: 'b) Subframe or suspension' },
+    { id: 'computer',  name: 'Repair: Computer Equipment',             label: 'c) Computer equipment' },
+    { id: 'electrical',name: 'Repair: Electrical System',              label: 'd) Electrical system' },
+    { id: 'fuel',      name: 'Repair: Fuel System',                    label: 'e) Fuel operating system' },
+    { id: 'ac',        name: 'Repair: Air Conditioning',               label: 'f) Air conditioning system' },
+  ];
+  const repairsContainer = document.getElementById('repairs-list');
+  repairItems.forEach(item => {
+    const div = document.createElement('div');
+    div.className = 'field sub-question';
+    div.innerHTML = `
+      <span class="q-label">${item.label}</span>
+      <div class="radio-group">
+        <label><input type="radio" name="${item.name}" value="Yes" onchange="toggle('${item.id}-det', true)"> Yes</label>
+        <label><input type="radio" name="${item.name}" value="No" onchange="toggle('${item.id}-det', false)"> No</label>
+      </div>
+      <div class="conditional" id="${item.id}-det">
+        <div class="field"><label>Details</label><textarea name="${item.name} Details" placeholder="Describe the repair needed..."></textarea></div>
+      </div>`;
+    repairsContainer.appendChild(div);
+  });
+
+  // Features with hidden inputs submitted to Formspree
+  const features = [
+    'Power Windows', 'Power Door Locks', 'Power Seats', 'DVD Player',
+    'Navigation System', 'Air Conditioning', 'Sunroof', 'Alloy Wheels',
+    'Leather', 'Heated Seats', 'Ventilated Seats', 'MP3 Player',
+    'Park Assist', 'Towing Package', 'Snow Tires', '2 Keyless Remotes'
+  ];
+  const grid = document.getElementById('features-grid');
+  const hiddenContainer = document.getElementById('features-inputs');
+
+  features.forEach(feat => {
+    const fieldName = 'Feature: ' + feat;
+    const inputId = 'finput_' + feat.replace(/\s+/g, '_');
+
+    const hidden = document.createElement('input');
+    hidden.type = 'hidden';
+    hidden.name = fieldName;
+    hidden.value = 'Not answered';
+    hidden.id = inputId;
+    hiddenContainer.appendChild(hidden);
+
+    const div = document.createElement('div');
+    div.className = 'feature-item';
+    div.innerHTML = `
+      <span class="feature-label">${feat}</span>
+      <div class="toggle-group">
+        <button type="button" class="toggle-btn yes" data-input="${inputId}" data-val="Yes">Yes</button>
+        <button type="button" class="toggle-btn no"  data-input="${inputId}" data-val="No">No</button>
+      </div>`;
+    grid.appendChild(div);
+  });
+
+  document.getElementById('features-grid').addEventListener('click', e => {
+    const btn = e.target.closest('.toggle-btn');
+    if (!btn) return;
+    btn.closest('.toggle-group').querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.input).value = btn.dataset.val;
+  });
+
+  // Formspree AJAX init
+  window.formspree = window.formspree || function () { (formspree.q = formspree.q || []).push(arguments); };
+  formspree('initForm', { formElement: '#disclosure-form', formId: 'mlgzpeao' });
+</script>
+<script src="https://unpkg.com/@formspree/ajax@1" defer></script>
+
+</body>
+</html>
